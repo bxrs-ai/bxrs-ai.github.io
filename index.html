@@ -1,11 +1,36 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hello World</title>
-</head>
-<body>
-  <h1>Hello World</h1>
-</body>
-</html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BXRS · First Light</title>
+<style>
+*{margin:0}body{background:linear-gradient(#0a1631,#664a80 32%,#ff9970 58%,#171437 80%);color:ivory;font:12px monospace;overflow:hidden}canvas{position:fixed;inset:0}main{position:relative;height:100svh;display:flex;flex-direction:column;justify-content:space-between}header,footer{display:flex;align-items:center;justify-content:space-between;padding:4vmin 5vw;letter-spacing:.15em}h1{position:absolute;top:29%;left:50%;transform:translate(-52%,-50%);font:bold min(22vw,24vh)/1 Arial;letter-spacing:-.085em}button{background:transparent;color:inherit;border:1px solid #fff6;border-radius:30px;padding:11px 18px;font:inherit;cursor:pointer}button:hover{background:#fff2}b{font: bold 26px Arial;letter-spacing:-2px}
+</style>
+<canvas aria-hidden="true"></canvas><main><header><b>BXRS</b><button>View at night</button></header><h1>BXRS</h1><footer><span>01 / FIRST LIGHT</span><span>BXRS.AI</span></footer></main>
+<script>
+const c=document.querySelector('canvas'),g=c.getContext('2d'),button=document.querySelector('button')
+let night=false
+function draw(){
+let w=innerWidth,h=innerHeight,d=Math.min(devicePixelRatio,2),seed=37
+c.width=w*d;c.height=h*d;c.style.width=w+'px';c.style.height=h+'px';g.scale(d,d)
+const rand=()=> (seed=seed*16807%2147483647)/2147483647
+let sky=g.createLinearGradient(0,0,0,h*.68)
+;(night?['#020a20','#132450','#316592','#69dbce']:['#0c1835','#493e79','#df7187','#ffca84']).forEach((v,i)=>sky.addColorStop(i/3,v))
+g.fillStyle=sky;g.fillRect(0,0,w,h)
+for(let i=0;i<450;i++){g.fillStyle='rgba(255,255,255,'+rand()*.7+')';g.fillRect(rand()*w,rand()*h*.5,1,1)}
+let r=Math.min(w,h)*.083
+g.fillStyle=night?'#d5fffd':'#fff3c0';g.shadowColor=g.fillStyle;g.shadowBlur=45;g.beginPath();g.arc(w*.5,h*.555,r,0,7);g.fill();g.shadowBlur=0
+for(let j=0;j<6;j++){
+let phase=rand()*90
+function ridge(x){let t=x/w,y=.615+j*.061-Math.abs(t-.5)*(.32+.12*Math.sin(phase+t*9))
+for(let k=1;k<100;k*=2)y+=.033*Math.sin(t*10*k+phase*k)/k**.8
+return y*h}
+g.beginPath();g.moveTo(0,h)
+for(let x=0;x<=w;x++)g.lineTo(x,ridge(x))
+g.lineTo(w,h);g.closePath();g.fillStyle=(night?['#33678a','#244e75','#17365a','#112745','#091932','#040d20']:['#bc617e','#884975','#533769','#352457','#201b40','#0b1028'])[j];g.fill()
+if(j===4){
+g.strokeStyle=night?'#94fff9':'#ffb188';g.lineWidth=1;g.beginPath()
+for(let i=0;i<=12;i++){let x=w*i/12,y=ridge(x)-h*.025;g.lineTo(x,y);g.fillRect(x-2,y-2,4,4)}g.stroke()}
+}
+}
+button.onclick=()=>{night=!night;button.textContent=night?'View at dawn':'View at night';document.querySelector('footer span').textContent=night?'02 / NIGHTFALL':'01 / FIRST LIGHT';draw()}
+onresize=draw;draw()
+</script></html>
